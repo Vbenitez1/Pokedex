@@ -26,7 +26,7 @@
       <ion-row>
         @for (pokemon of listaPokemon(); track pokemon.id) {
           <ion-col size="6" size-md="3" size-lg="2">
-            <ion-card class="tarjeta-pokemon">
+            <ion-card button="true" class="tarjeta-pokemon" (click)="abrirDetalle(pokemon)">
               <ion-avatar class="foto-pokemon">
                 <img [src]="pokemon.imagenUrl" [alt]="pokemon.nombre" loading="lazy" />
               </ion-avatar>
@@ -57,4 +57,13 @@
     [buttons]="botonesAlerta"
     (didDismiss)="alertaAbierta.set(false)"
   ></ion-alert>
+
+  <ion-modal [isOpen]="detalleAbierto()" (didDismiss)="cerrarDetalle()">
+    <ng-template>
+      <app-detalle-pokemon
+        [idPokemon]="idSeleccionado()"
+        (cerrar)="cerrarDetalle()"
+      ></app-detalle-pokemon>
+    </ng-template>
+  </ion-modal>
 </ion-content>
