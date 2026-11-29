@@ -1,9 +1,60 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Pokémon</ion-title>
+    <ion-title>Pokédex</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <p>Aquí irá la lista de Pokémon.</p>
+  @if (cargandoInicial()) {
+    <div class="estado-centrado">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando Pokémon...</p>
+    </div>
+  }
+  @else if (hayError()) {
+    <div class="estado-centrado">
+      <ion-icon name="alert-circle-outline" class="icono-error"></ion-icon>
+      <p>No se pudieron cargar los Pokémon. Revisa tu conexión a internet.</p>
+      <ion-button (click)="reintentar()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Reintentar
+      </ion-button>
+    </div>
+  }
+  @else {
+    <ion-grid>
+      <ion-row>
+        @for (pokemon of listaPokemon(); track pokemon.id) {
+          <ion-col size="6" size-md="3" size-lg="2">
+            <ion-card class="tarjeta-pokemon">
+              <ion-avatar class="foto-pokemon">
+                <img [src]="pokemon.imagenUrl" [alt]="pokemon.nombre" loading="lazy" />
+              </ion-avatar>
+              <ion-badge color="primary">{{ formatearNumero(pokemon.id) }}</ion-badge>
+              <h3>{{ pokemon.nombre }}</h3>
+            </ion-card>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+
+    <ion-infinite-scroll
+      threshold="100px"
+      [disabled]="!hayMas()"
+      (ionInfinite)="alLlegarAlFinal($event)"
+    >
+      <ion-infinite-scroll-content
+        loadingSpinner="crescent"
+        loadingText="Cargando más Pokémon..."
+      ></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  }
+
+  <ion-alert
+    [isOpen]="alertaAbierta()"
+    header="Error de conexión"
+    message="No se pudieron cargar más Pokémon. Intenta de nuevo."
+    [buttons]="botonesAlerta"
+    (didDismiss)="alertaAbierta.set(false)"
+  ></ion-alert>
 </ion-content>
