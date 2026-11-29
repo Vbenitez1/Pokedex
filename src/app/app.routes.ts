@@ -3,6 +3,6 @@ import type { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
+    loadChildren: () => import('./paginas/pestanas/pestanas.routes').then((m) => m.routes),
   },
 ];
