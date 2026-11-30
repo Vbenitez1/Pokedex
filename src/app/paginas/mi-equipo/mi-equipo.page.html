@@ -5,5 +5,49 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <p>Aquí irá tu equipo Pokémon.</p>
+  <div class="resumen">
+    <div class="resumen-texto">
+      <span>Cupo del equipo</span>
+      <ion-badge color="primary">{{ equipoServicio.cantidad() }}/{{ maximo }}</ion-badge>
+    </div>
+    <ion-progress-bar [value]="equipoServicio.cantidad() / maximo"></ion-progress-bar>
+  </div>
+
+  @if (equipoServicio.cantidad() === 0) {
+    <div class="estado-centrado">
+      <ion-icon name="people-outline" class="icono-vacio"></ion-icon>
+      <p>Aún no tienes Pokémon en tu equipo. Ve a la pestaña Pokémon, toca uno y agrégalo.</p>
+    </div>
+  } @else {
+    <ion-list>
+      @for (p of equipoServicio.equipo(); track p.id) {
+        <ion-item>
+          <ion-avatar slot="start">
+            <img [src]="p.imagenUrl" [alt]="p.nombre" loading="lazy" />
+          </ion-avatar>
+          <ion-label>
+            <h2>{{ p.nombre }}</h2>
+            <p>{{ formatearNumeroPokedex(p.id) }}</p>
+          </ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="danger"
+            [attr.aria-label]="'Quitar a ' + p.nombre"
+            (click)="pedirConfirmacion(p)"
+          >
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <ion-alert
+    [isOpen]="alertaQuitarAbierta()"
+    header="Quitar del equipo"
+    [message]="'¿Quieres quitar a ' + (pokemonPorQuitar()?.nombre ?? 'este Pokémon') + ' de tu equipo?'"
+    [buttons]="botonesConfirmacion"
+    (didDismiss)="alertaQuitarAbierta.set(false)"
+  ></ion-alert>
 </ion-content>
