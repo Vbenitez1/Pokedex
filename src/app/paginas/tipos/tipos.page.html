@@ -5,5 +5,115 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <p>Aquí irán los tipos de Pokémon.</p>
+  @if (cargandoLista()) {
+    <div class="estado-centrado">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando tipos...</p>
+    </div>
+  }
+  @else if (hayError()) {
+    <div class="estado-centrado">
+      <ion-icon name="alert-circle-outline" class="icono-error"></ion-icon>
+      <p>No se pudieron cargar los tipos. Revisa tu conexión a internet.</p>
+      <ion-button (click)="cargarTipos()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Reintentar
+      </ion-button>
+    </div>
+  }
+  @else {
+    <div class="contenedor-chips">
+      @for (tipo of listaTipos(); track tipo.id) {
+        <ion-chip
+          class="chip-tipo"
+          [class.seleccionado]="tipoSeleccionado()?.clave === tipo.clave"
+          [style.--background]="colorTipo(tipo.clave)"
+          (click)="seleccionarTipo(tipo)"
+        >
+          <ion-label>{{ tipo.nombre }}</ion-label>
+        </ion-chip>
+      }
+    </div>
+
+    @if (!tipoSeleccionado()) {
+      <p class="mensaje-guia">Toca un tipo para ver sus fortalezas, debilidades y Pokémon.</p>
+    }
+
+    @if (cargandoDetalle()) {
+      <ion-progress-bar type="indeterminate"></ion-progress-bar>
+    }
+
+    @if (detalle(); as d) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Tipo {{ d.nombre }}</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-segment [value]="seccion()" (ionChange)="cambiarSeccion($event)">
+            <ion-segment-button value="fuerte">
+              <ion-label>Fuerte contra</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="debil">
+              <ion-label>Débil contra</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="pokemon">
+              <ion-label>Pokémon</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          @switch (seccion()) {
+            @case ('fuerte') {
+              <p class="explicacion">Hace el doble de daño a estos tipos:</p>
+              <div class="contenedor-chips">
+                @for (t of d.fuerteContra; track t.clave) {
+                  <ion-chip class="chip-tipo seleccionado" [style.--background]="colorTipo(t.clave)">
+                    <ion-label>{{ t.nombre }}</ion-label>
+                  </ion-chip>
+                } @empty {
+                  <p class="explicacion">Ninguno.</p>
+                }
+              </div>
+            }
+            @case ('debil') {
+              <p class="explicacion">Recibe el doble de daño de estos tipos:</p>
+              <div class="contenedor-chips">
+                @for (t of d.debilContra; track t.clave) {
+                  <ion-chip class="chip-tipo seleccionado" [style.--background]="colorTipo(t.clave)">
+                    <ion-label>{{ t.nombre }}</ion-label>
+                  </ion-chip>
+                } @empty {
+                  <p class="explicacion">Ninguno.</p>
+                }
+              </div>
+            }
+            @case ('pokemon') {
+              <ion-list>
+                @for (p of d.pokemon; track p.id) {
+                  <ion-item>
+                    <ion-avatar slot="start">
+                      <img [src]="p.imagenUrl" [alt]="p.nombre" loading="lazy" />
+                    </ion-avatar>
+                    <ion-label>{{ p.nombre }}</ion-label>
+                    <ion-badge slot="end" color="primary">{{ formatearNumero(p.id) }}</ion-badge>
+                  </ion-item>
+                } @empty {
+                  <p class="explicacion">No hay Pokémon de este tipo.</p>
+                }
+              </ion-list>
+            }
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+
+  <!-- Alerta si falla la carga del detalle -->
+  <ion-alert
+    [isOpen]="alertaAbierta()"
+    header="Error de conexión"
+    message="No se pudo cargar la información de este tipo. Intenta de nuevo."
+    [buttons]="botonesAlerta"
+    (didDismiss)="alertaAbierta.set(false)"
+  ></ion-alert>
 </ion-content>

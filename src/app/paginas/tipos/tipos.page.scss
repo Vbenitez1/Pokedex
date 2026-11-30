@@ -1,0 +1,44 @@
+.estado-centrado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 70%;
+  padding: 24px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+.icono-error {
+  font-size: 64px;
+  color: var(--ion-color-danger);
+}
+
+.contenedor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+}
+
+.chip-tipo {
+  --color: #ffffff;
+  font-weight: 600;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.chip-tipo.seleccionado {
+  opacity: 1;
+}
+
+.mensaje-guia {
+  padding: 16px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+.explicacion {
+  margin: 12px 0 4px;
+  color: var(--ion-color-medium);
+}
