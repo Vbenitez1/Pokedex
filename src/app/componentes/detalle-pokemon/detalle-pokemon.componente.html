@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ pokemon()?.nombre ?? 'Detalle' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar" (click)="cerrar.emit()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cargando()) {
+    <div class="estado-centrado">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando datos...</p>
+    </div>
+  }
+  @else if (hayError()) {
+    <div class="estado-centrado">
+      <ion-icon name="alert-circle-outline" class="icono-error"></ion-icon>
+      <p>No se pudo cargar este Pokémon. Revisa tu conexión a internet.</p>
+      <ion-button (click)="cargarDetalle()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Reintentar
+      </ion-button>
+    </div>
+  }
+  @else if (pokemon(); as p) {
+    <div class="encabezado">
+      <ion-avatar class="foto-grande">
+        <img [src]="p.imagenUrl" [alt]="p.nombre" />
+      </ion-avatar>
+      <ion-badge color="primary">{{ formatearNumeroPokedex(p.id) }}</ion-badge>
+      <div class="fila-chips">
+        @for (t of p.tipos; track t.clave) {
+          <ion-chip class="chip-tipo" [style.--background]="colorTipo(t.clave)">
+            <ion-label>{{ t.nombre }}</ion-label>
+          </ion-chip>
+        }
+      </div>
+    </div>
+
+    <div class="medidas">
+      <div><strong>{{ p.alturaMetros }} m</strong><span>Altura</span></div>
+      <div><strong>{{ p.pesoKilogramos }} kg</strong><span>Peso</span></div>
+    </div>
+
+    <h3>Habilidades</h3>
+    <div class="fila-chips">
+      @for (h of p.habilidades; track h) {
+        <ion-badge color="medium">{{ h }}</ion-badge>
+      }
+    </div>
+
+    <h3>Estadísticas base</h3>
+    @for (e of p.estadisticas; track e.nombre) {
+      <div class="estadistica">
+        <div class="estadistica-texto">
+          <span>{{ e.nombre }}</span>
+          <strong>{{ e.valor }}</strong>
+        </div>
+        <ion-progress-bar
+          [value]="e.valor / valorMaximoEstadistica"
+          [color]="e.valor >= 100 ? 'success' : 'primary'"
+        ></ion-progress-bar>
+      </div>
+    }
+
+    @if (equipoServicio.estaEnEquipo(p.id)) {
+      <ion-button expand="block" disabled="true" class="boton-equipo">
+        <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+        Ya está en tu equipo
+      </ion-button>
+    } @else {
+      <ion-button expand="block" class="boton-equipo" (click)="agregarAlEquipo()">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Agregar a mi equipo
+      </ion-button>
+    }
+  }
+
+  <ion-alert
+    [isOpen]="alertaEquipoLleno()"
+    header="Equipo completo"
+    [message]="'Tu equipo ya tiene ' + maximoEquipo + ' Pokémon. Quita uno desde la pestaña Mi equipo para agregar otro.'"
+    [buttons]="botonesAlerta"
+    (didDismiss)="alertaEquipoLleno.set(false)"
+  ></ion-alert>
+</ion-content>

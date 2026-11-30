@@ -1,0 +1,78 @@
+.estado-centrado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 70%;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+.icono-error {
+  font-size: 64px;
+  color: var(--ion-color-danger);
+}
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.foto-grande {
+  width: 160px;
+  height: 160px;
+  background: var(--ion-color-light);
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.fila-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.chip-tipo {
+  --color: #ffffff;
+  font-weight: 600;
+}
+
+.medidas {
+  display: flex;
+  justify-content: space-around;
+  margin: 16px 0;
+  text-align: center;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  span {
+    color: var(--ion-color-medium);
+    font-size: 0.85rem;
+  }
+}
+
+h3 {
+  margin: 16px 0 8px;
+}
+
+.estadistica {
+  margin-bottom: 10px;
+}
+
+.estadistica-texto {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.boton-equipo {
+  margin-top: 24px;
+}
